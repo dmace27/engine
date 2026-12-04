@@ -1,0 +1,30 @@
+# Virtual environments
+/.venv/
+.venv/
+venv/
+env/
+
+# Python bytecode and build output
+__pycache__/
+# Local caches
+/.cache/
+
+private/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Model weights and downloads (large, re-downloadable)
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+*.ckpt
+
+# macOS
+.DS_Store
+._*
+
