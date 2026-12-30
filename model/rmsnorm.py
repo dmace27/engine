@@ -1,8 +1,10 @@
 import mlx.core as mx
+import mlx.nn as nn
 
 
-class RMSNorm:
+class RMSNorm(nn.Module):
     def __init__(self, hidden_size: int, eps: float = 1e-6):
+        super().__init__()
         self.weight = mx.ones((hidden_size,))
         self.eps = eps
 
