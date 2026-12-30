@@ -19,14 +19,7 @@ class Qwen3(nn.Module):
         rms_norm_eps,
     ):
         super().__init__()
-        # embed_tokens: nn.Embedding(vocab_size, hidden_size)
-        # layers: a list of num_layers Blocks
-        # norm: RMSNorm(hidden_size)
-        # No lm_head layer. The checkpoint has no lm_head weight because it's tied.
-        # sin, cos are built in __call__: arrays stored on the module would count as weights
-
         self.embed_tokens = nn.Embedding(vocab_size, hidden_size)
-
         self.layers = [
             Block(
                 hidden_size,
@@ -34,8 +27,9 @@ class Qwen3(nn.Module):
                 num_q_heads,
                 num_kv_heads,
                 intermediate_size,
+                eps=rms_norm_eps,
             )
-            for i in range(num_layers)
+            for _ in range(num_layers)
         ]
 
         self.norm = RMSNorm(hidden_size, eps=rms_norm_eps)
@@ -43,10 +37,7 @@ class Qwen3(nn.Module):
         self.rope_theta = rope_theta
 
     def __call__(self, x, offset=0):
-        # tokens: (batch, seq) integer token IDs
-        # returns logits: (batch, seq, vocab_size)
-
-        batch, tokens = x.shape
+        tokens = x.shape[1]  # x: (batch, seq) token ids
 
         x = self.embed_tokens(x)
         mask = mx.triu(mx.ones((tokens, tokens)), k=1).astype(mx.bool_)
@@ -62,3 +53,23 @@ class Qwen3(nn.Module):
 
         logits = self.embed_tokens.as_linear(x)
         return logits
+
+    @classmethod
+    def from_config(cls, cfg):
+        if not cfg.tie_word_embeddings:
+            raise ValueError("this model only supports a tied output head")
+
+        model = cls(
+            vocab_size=cfg.vocab_size,
+            hidden_size=cfg.hidden_size,
+            head_dim=cfg.head_dim,
+            num_q_heads=cfg.num_attention_heads,
+            num_kv_heads=cfg.num_key_value_heads,
+            intermediate_size=cfg.intermediate_size,
+            num_layers=cfg.num_hidden_layers,
+            rope_theta=cfg.rope_theta,
+            rms_norm_eps=cfg.rms_norm_eps,
+        )
+        # generate() reads the EOS id from model.config
+        model.config = cfg
+        return model

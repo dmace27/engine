@@ -5,7 +5,7 @@ from rope import rope
 
 
 class GroupQueryAttention(nn.Module):
-    def __init__(self, hidden_size, head_dim, num_q_heads, num_kv_heads):
+    def __init__(self, hidden_size, head_dim, num_q_heads, num_kv_heads, eps=1e-6):
         super().__init__()
 
         self.num_q_heads = num_q_heads
@@ -19,12 +19,12 @@ class GroupQueryAttention(nn.Module):
         self.v_proj = nn.Linear(hidden_size, num_kv_heads * head_dim, bias=False)
         self.o_proj = nn.Linear(self.out_dim, hidden_size, bias=False)
 
-        self.q_norm = RMSNorm(head_dim)
-        self.k_norm = RMSNorm(head_dim)
+        self.q_norm = RMSNorm(head_dim, eps=eps)
+        self.k_norm = RMSNorm(head_dim, eps=eps)
 
     def __call__(self, x, mask, sin, cos, offset=0):
 
-        batch, tokens, embd_dim = x.shape
+        batch, tokens, _ = x.shape  # x: (batch, seq, hidden_size)
 
         q = self.q_proj(x)
         k = self.k_proj(x)

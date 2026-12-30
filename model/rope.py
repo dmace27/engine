@@ -2,7 +2,8 @@ import mlx.core as mx
 
 
 def rope(x, sin, cos, offset=0) -> mx.array:
-    batch, heads, seq_len, head_dim = x.shape
+    # x: (batch, heads, seq, head_dim)
+    seq_len = x.shape[-2]
     half = x.shape[-1] // 2
     x1, x2 = x[..., :half], x[..., half:]
 

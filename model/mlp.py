@@ -1,7 +1,7 @@
 import mlx.nn as nn
 
 
-class FeedForward(nn.Module):
+class MLP(nn.Module):
     def __init__(self, hidden_size: int, intermediate_size: int):
         super().__init__()
         self.gate_proj = nn.Linear(hidden_size, intermediate_size, bias=False)
