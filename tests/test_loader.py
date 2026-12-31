@@ -38,7 +38,6 @@ TINY = {
     "rope_theta": 1_000_000,
     "max_position_embeddings": 32,
     "tie_word_embeddings": True,
-    "eos_token_id": 9,
     "torch_dtype": "bfloat16",
 }
 tiny = Qwen3.from_config(Qwen3Config.from_json(json.dumps(TINY)))

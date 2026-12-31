@@ -18,6 +18,12 @@ def download(model_id=MODEL_ID):
     return Path(snapshot_download(model_id, cache_dir=CACHE, allow_patterns=patterns))
 
 
+def load_eos_ids(path):
+    # generation_config.json lists every stop token; config.json only the chat one
+    eos = json.loads((path / "generation_config.json").read_text())["eos_token_id"]
+    return frozenset(eos if isinstance(eos, list) else [eos])
+
+
 def read_weights(path):
     # returns {checkpoint name: array}, from one file or from several shards
     index = path / "model.safetensors.index.json"

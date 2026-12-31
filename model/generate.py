@@ -3,11 +3,12 @@ import argparse
 
 import mlx.core as mx
 from transformers import AutoTokenizer
-from loader import download, load_qwen3
+from loader import download, load_eos_ids, load_qwen3
 
 
-def generate(model, tokenizer, prompt, max_new_tokens=32):
+def generate(model, tokenizer, prompt, eos_ids, max_new_tokens=32):
     # greedy decoding with no KV cache: every step reruns the whole sequence
+    # stops at any token in eos_ids
     # returns (text, ids) for the new tokens only; the stop token is left out
     ids = tokenizer.encode(prompt)  # raw prompt, no chat template
     if not ids:
@@ -20,7 +21,7 @@ def generate(model, tokenizer, prompt, max_new_tokens=32):
         mx.eval(token)  # step boundary: the forward pass actually runs here
 
         token = token.item()
-        if token == model.config.eos_token_id:
+        if token in eos_ids:
             break
         new_ids.append(token)
 
@@ -39,6 +40,7 @@ if __name__ == "__main__":
         load_qwen3(path),
         AutoTokenizer.from_pretrained(path),
         args.prompt,
+        load_eos_ids(path),
         args.max_new_tokens,
     )
     print(args.prompt + text)

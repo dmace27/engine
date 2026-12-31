@@ -18,7 +18,6 @@ class Qwen3Config:
     rope_theta: float
     max_position_embeddings: int
     tie_word_embeddings: bool
-    eos_token_id: int
     # read from config.json's "torch_dtype" key; stored as the MLX dtype
     dtype: mx.Dtype
 

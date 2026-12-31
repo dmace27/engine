@@ -1,14 +1,15 @@
 # Virtual environments
-/.venv/
 .venv/
 venv/
 env/
 
 # Python bytecode and build output
 __pycache__/
+
 # Local caches
 /.cache/
 
+# Personal notes
 private/
 
 # Secrets and local settings
@@ -28,3 +29,5 @@ private/
 .DS_Store
 ._*
 
+# Benchmark output
+/results/

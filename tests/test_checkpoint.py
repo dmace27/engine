@@ -8,13 +8,13 @@ import mlx.core as mx
 from mlx_lm.utils import load_model
 from transformers import AutoTokenizer
 from generate import generate
-from loader import download, load_qwen3
+from loader import download, load_eos_ids, load_qwen3
 
 MAX_NEW_TOKENS = 16
 
 mx.set_default_device(mx.cpu)
 
-# same kinds of prompts as ../scheduler/test.py
+# short, long, code, punctuation, Chinese and JSON prompts
 SYSTEM = "You are a helpful assistant that answers concisely and accurately. " * 4
 prompts = [
     "Hi",
@@ -26,10 +26,13 @@ prompts = [
     '{"model": "qwen3", "layers": 28, "heads": {"q": 16, "kv": 8}, "rope":',
     SYSTEM + "What is a KV cache?",
 ]
-long_prompt = "Once upon a time, in a land far away, there lived a curious engineer who " * 60
+long_prompt = (
+    "Once upon a time, in a land far away, there lived a curious engineer who " * 60
+)
 
 path = download()
 tokenizer = AutoTokenizer.from_pretrained(path)
+eos_ids = load_eos_ids(path)
 mine = load_qwen3(path, dtype=mx.float32)
 ref, _ = load_model(path)
 ref.set_dtype(mx.float32)
@@ -56,7 +59,7 @@ def ref_generate(prompt):
     new_ids = []
     while len(new_ids) < MAX_NEW_TOKENS:
         token = mx.argmax(ref(mx.array([ids + new_ids]))[0, -1]).item()
-        if token == mine.config.eos_token_id:
+        if token in eos_ids:
             break
         new_ids.append(token)
     return new_ids
@@ -64,7 +67,7 @@ def ref_generate(prompt):
 
 matches = 0
 for prompt in prompts:
-    text, ids = generate(mine, tokenizer, prompt, MAX_NEW_TOKENS)
+    text, ids = generate(mine, tokenizer, prompt, eos_ids, MAX_NEW_TOKENS)
     ref_ids = ref_generate(prompt)
     if ids == ref_ids:
         matches += 1

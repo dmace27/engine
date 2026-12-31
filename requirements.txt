@@ -1,0 +1,9 @@
+# Apple silicon Mac, Python 3.12 or newer (written on 3.14)
+mlx==0.32.5
+transformers==5.25.1
+huggingface-hub==2.5.0
+
+# reference implementation for the tests and benchmarks
+mlx-lm==0.32.2
+# tests only
+numpy==2.5.5
